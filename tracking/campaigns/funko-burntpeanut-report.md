@@ -1,6 +1,6 @@
 # TheBurntPeanut x Funko Pop Collab: payout watch
 
-Run 2026-12-03 17:43 UTC. Estimates only; ClipFarm decides the payout.
+Run 2026-12-03 21:43 UTC. Estimates only; ClipFarm decides the payout.
 
 - Posts tracked: 0
 - Ready to submit: **0**
