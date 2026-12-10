@@ -7,9 +7,22 @@
 set -e
 mkdir -p ~/.local/bin ~/.config
 # 1) Settings (edit ~/.config/clippy-clipper.env later to change them)
-SUP=$(find "$HOME" -path '*/clipper/live/supervise.py' -not -path '*/node_modules/*' 2>/dev/null | head -1)
-[ -n "$SUP" ] || { echo "Couldn't find clipper/live/supervise.py under $HOME"; exit 1; }
+# Where is the clipper? Pass the folder as an argument, or let it search WSL home, D: and C:\Users.
+find_sup() { find "$@" -maxdepth 7 \( -name node_modules -o -name AppData -o -name .git -o -name '$Recycle.Bin' \) -prune -o \
+  -path '*/clipper/live/supervise.py' -print 2>/dev/null | head -1; }
+if [ -n "${1:-}" ]; then
+  ARG=$1; case "$ARG" in [A-Za-z]:\\*|[A-Za-z]:/*) ARG=$(wslpath "$ARG");; esac
+  SUP=$(find_sup "$ARG")
+else
+  echo "Looking for the clipper (WSL home, then D:, then C:\\Users)..."
+  SUP=$(find_sup "$HOME"); [ -z "$SUP" ] && [ -d /mnt/d ] && SUP=$(find_sup /mnt/d)
+  [ -z "$SUP" ] && [ -d /mnt/c/Users ] && SUP=$(find_sup /mnt/c/Users)
+fi
+[ -n "$SUP" ] || { echo "Couldn't find clipper/live/supervise.py. Run again with the folder, e.g.:"; echo '  bash install-clipper-autostart.sh "D:\\path\\to\\clippy-club"'; exit 1; }
 CLIP=$(dirname "$(dirname "$SUP")")
+echo "Found the clipper at: $CLIP"
+[ -x "$CLIP/.venv/bin/python" ] || echo "Note: no $CLIP/.venv yet; it will use system python3 (see clipper/live/README.md to set up)."
+[ -f "$CLIP/live/.env" ] || echo "Note: no $CLIP/live/.env yet; the clipper can't report to the portal without GCC_DASHBOARD_URL and GCC_WORKER_TOKEN."
 DATA=$(grep -E '^\s*CLIPPY_DATA=' "$CLIP/live/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"' ")
 DATA=${DATA:-/mnt/d/Video_projects/ClippyClub}
 cat > ~/.config/clippy-clipper.env <<EOF
