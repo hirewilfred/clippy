@@ -20,7 +20,7 @@ if [ -n "$need" ]; then sudo apt-get update -qq && sudo apt-get install -y $need
 step "3/6 Python packages (first time takes a few minutes)"
 [ -x "$CLIP/.venv/bin/python" ] || python3 -m venv "$CLIP/.venv"
 "$CLIP/.venv/bin/pip" install -q --upgrade pip
-"$CLIP/.venv/bin/pip" install -q -r "$CLIP/requirements-live.txt"
+"$CLIP/.venv/bin/pip" install -q -r "$CLIP/requirements-live.txt" Pillow
 echo "Packages installed."
 
 step "4/6 Portal connection (live/.env)"
